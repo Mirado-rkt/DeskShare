@@ -1,0 +1,48 @@
+# Fichiers compilés
+*.class
+*.o
+*.so
+
+# Répertoires de compilation
+out/
+target/
+bin/
+dist/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.project
+*.classpath
+.settings/
+
+# Fichiers de logs
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+
+# Maven
+pom.xml.bak
+release.properties
+pom.xml.releaseBackup
+dependency-reduced-pom.xml
+
+# Fichiers de configuration locaux
+local.properties
+config.local.properties
+
+# Tests
+test-results/
+coverage/
