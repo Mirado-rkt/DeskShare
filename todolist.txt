@@ -17,7 +17,20 @@ SERVEUR                   CLIENT
     ├─ ClientHandler 1 (Alice - PC A)
     ├─ ClientHandler 2 (Bob - PC B)
     └─ ClientHandler 3 (Charlie - PC C)
+    java -cp out gui.DeskShareClientGUI 2>&1
 
 Chaque client reçoit l'écran du serveur
 Chaque client peut contrôler indépendamment
 Tous les clients voient les messages du chat
+
+
+        ┌─────────────────┐
+        │   🖥️ SERVEUR   │  ← Partage son écran
+        │   (Port 5000)   │  ← Reçoit les commandes
+        └────────┬────────┘
+                 │
+        ┌────────┼────────┐
+        │        │        │
+        ▼        ▼        ▼
+    👀 Client  👀 Client  👀 Client
+       #1        #2        #3

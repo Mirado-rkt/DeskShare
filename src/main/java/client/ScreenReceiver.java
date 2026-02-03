@@ -3,6 +3,8 @@ package client;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.Socket;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import utils.NetworkUtils;
 import utils.ScreenCapture;
@@ -14,6 +16,9 @@ public class ScreenReceiver implements Runnable {
     private Socket socket;
     private ClientConnection clientConnection;
     private BufferedImage currentScreen;
+    private long frameCount = 0;
+    private long totalBytesReceived = 0;
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public ScreenReceiver(Socket socket, ClientConnection clientConnection) {
         this.socket = socket;
@@ -29,8 +34,18 @@ public class ScreenReceiver implements Runnable {
                     byte[] imageData = NetworkUtils.receiveImage(socket);
                     
                     if (imageData == null || imageData.length == 0) {
-                        System.err.println("Données d'image vides reçues");
                         continue;
+                    }
+                    
+                    // Compteurs pour statistiques
+                    frameCount++;
+                    totalBytesReceived += imageData.length;
+                    
+                    // Log toutes les 50 frames (environ 5 secondes)
+                    if (frameCount % 50 == 0) {
+                        double mbReceived = totalBytesReceived / (1024.0 * 1024.0);
+                        System.out.println(String.format("[%s] 📥 %d images reçues, %.2f MB total",
+                            LocalDateTime.now().format(TIME_FORMAT), frameCount, mbReceived));
                     }
                     
                     // Convertir en BufferedImage
@@ -42,8 +57,7 @@ public class ScreenReceiver implements Runnable {
                             clientConnection.getScreenPanel().updateScreen(currentScreen);
                         }
                     } catch (IOException e) {
-                        System.err.println("Erreur lors du décodage PNG : " + e.getMessage());
-                        e.printStackTrace();
+                        // Ignorer les erreurs de décodage silencieusement
                     }
                     
                 } catch (IOException e) {

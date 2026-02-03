@@ -9,17 +9,16 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.awt.event.MouseWheelEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
-import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
@@ -47,8 +46,10 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
     public DeskShareClientGUI() {
         setTitle("🖥️ DeskShare - Partage d'Écran Multi-PC");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1400, 750);
-        setLocationRelativeTo(null);
+        
+        // Plein écran
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setUndecorated(false);
         
         initComponents();
         
@@ -62,21 +63,21 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
     private void initComponents() {
         mainPanel = new JPanel(new BorderLayout());
         
-        // === PANNEAU DE CONTRÔLE EN HAUT ===
+        // === PANNEAU DE CONTRÔLE EN HAUT (compact) ===
         controlPanel = new JPanel();
-        controlPanel.setBackground(new Color(240, 240, 240));
-        controlPanel.setBorder(BorderFactory.createTitledBorder("Connexion DeskShare"));
+        controlPanel.setBackground(new Color(45, 45, 45));
+        controlPanel.setPreferredSize(new Dimension(0, 40));
         
-        controlPanel.add(new JLabel("📍 Serveur :"));
-        serverHostField = new JTextField("localhost", 15);
+        controlPanel.add(new JLabel("<html><font color='white'>📍 Serveur :</font></html>"));
+        serverHostField = new JTextField("localhost", 12);
         controlPanel.add(serverHostField);
         
-        controlPanel.add(new JLabel("🔌 Port :"));
+        controlPanel.add(new JLabel("<html><font color='white'>🔌 Port :</font></html>"));
         serverPortSpinner = new JSpinner(new SpinnerNumberModel(5000, 1024, 65535, 1));
         controlPanel.add(serverPortSpinner);
         
-        controlPanel.add(new JLabel("👤 Pseudo :"));
-        JTextField usernameField = new JTextField("Utilisateur", 10);
+        controlPanel.add(new JLabel("<html><font color='white'>👤</font></html>"));
+        JTextField usernameField = new JTextField("User", 8);
         usernameField.addActionListener(e -> username = usernameField.getText());
         controlPanel.add(usernameField);
         
@@ -86,43 +87,59 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
         connectButton.addActionListener(e -> connectToServer());
         controlPanel.add(connectButton);
         
-        disconnectButton = new JButton("❌ Déconnecter");
+        disconnectButton = new JButton("❌");
         disconnectButton.setEnabled(false);
         disconnectButton.setBackground(new Color(244, 67, 54));
         disconnectButton.setForeground(Color.WHITE);
         disconnectButton.addActionListener(e -> disconnectFromServer());
         controlPanel.add(disconnectButton);
         
-        clientsCountLabel = new JLabel("👥 Clients : 0");
+        clientsCountLabel = new JLabel("<html><font color='lime'>👥 0</font></html>");
         clientsCountLabel.setFont(new Font("Arial", Font.BOLD, 12));
         controlPanel.add(clientsCountLabel);
         
         mainPanel.add(controlPanel, BorderLayout.NORTH);
         
-        // === PANNEAU CENTRAL AVEC ÉCRAN ET CHAT ===
-        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        // === PANNEAU CENTRAL AVEC ÉCRAN EN PLEIN ET CHAT EN OVERLAY ===
+        JLayeredPane layeredPane = new JLayeredPane();
         
-        // === ÉCRAN DISTANT ===
+        // === ÉCRAN DISTANT (FULLSCREEN) ===
         screenPanel = new ScreenPanel();
-        screenPanel.setBorder(BorderFactory.createTitledBorder("📺 Écran Distant"));
         screenPanel.setBackground(Color.BLACK);
-        screenPanel.setPreferredSize(new Dimension(900, 600));
-        splitPane.setLeftComponent(screenPanel);
+        screenPanel.setBounds(0, 0, 1920, 1080);
+        layeredPane.add(screenPanel, JLayeredPane.DEFAULT_LAYER);
         
-        // === PANNEAU CHAT ===
+        // === PANNEAU CHAT (petit coin en bas à droite) ===
         JPanel chatPanel = new JPanel(new BorderLayout());
-        chatPanel.setBorder(BorderFactory.createTitledBorder("💬 Chat Multi-Utilisateurs"));
+        chatPanel.setBackground(new Color(30, 30, 30, 220));
+        chatPanel.setBorder(BorderFactory.createLineBorder(new Color(100, 100, 100), 1));
+        chatPanel.setBounds(0, 0, 280, 200); // Position sera mise à jour
+        chatPanel.setOpaque(true);
+        
+        JLabel chatLabel = new JLabel(" 💬 Chat");
+        chatLabel.setForeground(Color.WHITE);
+        chatLabel.setFont(new Font("Arial", Font.BOLD, 11));
+        chatLabel.setBackground(new Color(50, 50, 50));
+        chatLabel.setOpaque(true);
+        chatPanel.add(chatLabel, BorderLayout.NORTH);
         
         chatArea = new JTextArea();
         chatArea.setEditable(false);
         chatArea.setLineWrap(true);
         chatArea.setWrapStyleWord(true);
-        chatArea.setFont(new Font("Arial", Font.PLAIN, 11));
+        chatArea.setFont(new Font("Arial", Font.PLAIN, 10));
+        chatArea.setBackground(new Color(40, 40, 40));
+        chatArea.setForeground(Color.WHITE);
         JScrollPane chatScroll = new JScrollPane(chatArea);
+        chatScroll.setBorder(null);
         chatPanel.add(chatScroll, BorderLayout.CENTER);
         
         JPanel chatInputPanel = new JPanel(new BorderLayout());
+        chatInputPanel.setBackground(new Color(50, 50, 50));
         chatInputField = new JTextField();
+        chatInputField.setBackground(new Color(60, 60, 60));
+        chatInputField.setForeground(Color.WHITE);
+        chatInputField.setCaretColor(Color.WHITE);
         chatInputField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -133,7 +150,7 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
         });
         chatInputPanel.add(chatInputField, BorderLayout.CENTER);
         
-        sendChatButton = new JButton("📤 Envoyer");
+        sendChatButton = new JButton("📤");
         sendChatButton.setEnabled(false);
         sendChatButton.setBackground(new Color(33, 150, 243));
         sendChatButton.setForeground(Color.WHITE);
@@ -141,10 +158,21 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
         chatInputPanel.add(sendChatButton, BorderLayout.EAST);
         
         chatPanel.add(chatInputPanel, BorderLayout.SOUTH);
-        splitPane.setRightComponent(chatPanel);
-        splitPane.setDividerLocation(900);
+        layeredPane.add(chatPanel, JLayeredPane.PALETTE_LAYER);
         
-        mainPanel.add(splitPane, BorderLayout.CENTER);
+        // Adapter la taille au redimensionnement
+        mainPanel.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int w = mainPanel.getWidth();
+                int h = mainPanel.getHeight() - controlPanel.getHeight();
+                screenPanel.setBounds(0, 0, w, h);
+                // Chat en bas à droite
+                chatPanel.setBounds(w - 290, h - 210, 280, 200);
+            }
+        });
+        
+        mainPanel.add(layeredPane, BorderLayout.CENTER);
         
         add(mainPanel);
         
@@ -156,23 +184,38 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
      * Ajoute les listeners souris et clavier
      */
     private void addMouseListeners() {
+        // Rendre le screenPanel focusable pour recevoir les événements
+        screenPanel.setFocusable(true);
+        screenPanel.requestFocusInWindow();
+        
+        // Demander le focus quand on clique sur l'écran
         screenPanel.addMouseListener(new MouseAdapter() {
             @Override
+            public void mouseClicked(MouseEvent e) {
+                screenPanel.requestFocusInWindow();
+            }
+            
+            @Override
             public void mousePressed(MouseEvent e) {
+                screenPanel.requestFocusInWindow();
                 if (clientConnection != null && clientConnection.isConnected()) {
+                    // Convertir les coordonnées vers l'écran du serveur
+                    java.awt.Point serverCoords = screenPanel.convertToServerCoordinates(e.getX(), e.getY());
+                    System.out.println("Clic à : " + serverCoords.x + ", " + serverCoords.y);
                     if (e.getButton() == MouseEvent.BUTTON1) {
-                        clientConnection.getCommandSender().sendLeftClick(e.getX(), e.getY());
+                        clientConnection.getCommandSender().sendLeftClick(serverCoords.x, serverCoords.y);
                     } else if (e.getButton() == MouseEvent.BUTTON3) {
-                        clientConnection.getCommandSender().sendRightClick(e.getX(), e.getY());
+                        clientConnection.getCommandSender().sendRightClick(serverCoords.x, serverCoords.y);
                     }
                 }
             }
-
-            @Override
-            public void mouseWheelMoved(MouseWheelEvent e) {
-                if (clientConnection != null && clientConnection.isConnected()) {
-                    clientConnection.getCommandSender().sendScroll(e.getX(), e.getY(), -e.getWheelRotation());
-                }
+        });
+        
+        // Listener séparé pour la molette
+        screenPanel.addMouseWheelListener(e -> {
+            if (clientConnection != null && clientConnection.isConnected()) {
+                java.awt.Point serverCoords = screenPanel.convertToServerCoordinates(e.getX(), e.getY());
+                clientConnection.getCommandSender().sendScroll(serverCoords.x, serverCoords.y, -e.getWheelRotation());
             }
         });
 
@@ -180,7 +223,17 @@ public class DeskShareClientGUI extends JFrame implements GUIProvider {
             @Override
             public void mouseMoved(MouseEvent e) {
                 if (clientConnection != null && clientConnection.isConnected()) {
-                    clientConnection.getCommandSender().sendMouseMove(e.getX(), e.getY());
+                    // Convertir les coordonnées vers l'écran du serveur
+                    java.awt.Point serverCoords = screenPanel.convertToServerCoordinates(e.getX(), e.getY());
+                    clientConnection.getCommandSender().sendMouseMove(serverCoords.x, serverCoords.y);
+                }
+            }
+            
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (clientConnection != null && clientConnection.isConnected()) {
+                    java.awt.Point serverCoords = screenPanel.convertToServerCoordinates(e.getX(), e.getY());
+                    clientConnection.getCommandSender().sendMouseMove(serverCoords.x, serverCoords.y);
                 }
             }
         });

@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import utils.Logger;
+
 /**
  * Serveur DeskShare - Partage d'écran pour plusieurs clients
  * Accepte les connexions de plusieurs PC et gère les clients
@@ -21,12 +23,12 @@ public class DeskShareServer {
     
     public DeskShareServer() throws IOException {
         this.serverSocket = new ServerSocket(PORT);
-        System.out.println("╔════════════════════════════════════╗");
-        System.out.println("║   🖥️  DESKSHARE SERVER v1.0  🖥️  ║");
-        System.out.println("╚════════════════════════════════════╝");
-        System.out.println("✅ Serveur DeskShare démarré");
-        System.out.println("📍 Port : " + PORT);
-        System.out.println("⏳ En attente de connexions...\n");
+        Logger.server("╔════════════════════════════════════╗");
+        Logger.server("║   🖥️  DESKSHARE SERVER v1.0  🖥️  ║");
+        Logger.server("╚════════════════════════════════════╝");
+        Logger.server("✅ Serveur DeskShare démarré");
+        Logger.server("📍 Port : " + PORT);
+        Logger.server("⏳ En attente de connexions...");
     }
 
     /**
